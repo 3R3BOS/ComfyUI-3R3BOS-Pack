@@ -1,169 +1,143 @@
-# ComfyUI 3R3BOS Pack
+<p align="center">
+  <img src="icon.png" width="132" alt="3R3BOS Pack">
+</p>
 
-<div align="center">
+<h1 align="center">ComfyUI 3R3BOS Pack</h1>
 
-![Version](https://img.shields.io/badge/version-1.0.8-blue?style=for-the-badge)
-![Registry](https://img.shields.io/badge/Comfy_Registry-er3bos-black?style=for-the-badge&logo=comfyui)
-![License](https://img.shields.io/badge/license-MIT-black?style=for-the-badge)
+<p align="center">
+  Choose a resolution, reuse your prompts, pick the keepers and compare the results.
+  <br>
+  <strong>v2.0.0</strong> &middot; <a href="#installation">Install</a> · <a href="#try-it-with-sdxl">Example workflow</a> · <a href="https://github.com/3R3BOS/ComfyUI-3R3BOS-Pack/issues">Report an issue</a> · <a href="LICENSE">MIT license</a>
+</p>
 
-![3R3BOSicon](https://github.com/user-attachments/assets/92fe4504-0521-4685-bbe3-5774cee78dad)
+<p align="center">
+  <a href="#batch-selector">Batch Selector</a> · <a href="#image-comparer-slider">Image Comparer Slider</a> · <a href="#prompt-selector">Prompt Selector</a> · <a href="#aspect-ratio-master">Aspect Ratio Master</a>
+</p>
 
-<br>
+## Batch Selector
 
-**The essential toolkit to master control, prompting, and visualization in your ComfyUI workflows.**
-Created to simplify complex interactions, this **evolving suite** brings professional "Human-in-the-Loop" tools, dynamic prompt databases, and zero-latency visualization to your generation process.
+**Choose which images get upscaled.** Connect the `IMAGE` batch from VAE Decode, set the mode to **Manual** and run the workflow. Pick your favorites in the gallery and click **Confirm** to send the original images downstream.
 
-[Installation](#installation) — [Report Bug](https://github.com/3R3BOS/ComfyUI-3R3BOS-Pack/issues)
+<p align="center">
+  <img src="docs/screenshots/batch.png" width="680" alt="Batch Selector with images 2, 6 and 9 selected from twelve portraits of Japanese women and cats">
+</p>
 
-</div>
+In this example, only images **2, 6 and 9** reach the upscaler. The other nine are available on `rejected_images`. For a queue that runs unattended, choose **First**, **Last**, **Pass Through**, **Range**, **Every N** or **Random N**.
 
-<br>
+<details>
+<summary>Selection order, keyboard controls and outputs</summary>
 
-## 📦 The Collection
+- **Manual** keeps source order. **Multiple** follows click order. **Single** keeps one image. Drag the numbered chips to reorder a selection.
+- Shift-click to select a range. Ctrl/Cmd + Shift-click extends it. **In** and **Out** mark an inclusive range in either direction.
+- Double-click to inspect an image. Scroll to zoom, drag to pan and press **F** to switch views. Use **Pin A** to hold a reference. Arrow keys step through the batch, **Enter** toggles selection and **Esc** closes the inspector.
+- **Range** starts at 1 and includes the end. An end of 0 means the last image. **Random N** uses the seed and returns distinct items in source order.
+- `selected_indices` is a zero-based JSON string. The example returns `[1, 5, 8]` and a `selection_count` of 3. Empty image branches are skipped.
+- Interactive modes wait for the browser that started the job. **Cancel** interrupts the workflow. Losing the browser connection for 90 seconds also stops the job.
 
-This pack is designed to grow. Currently, it includes four core tools focused on UX and Efficiency.
+</details>
 
----
+## Image Comparer Slider
 
-### 1. Prompt Selector (Database & Management)
-**"Your Ultimate Personal Prompt & LoRA's trigger words Library."**
-Stop copying and pasting text from notepads. The Prompt Selector is a visually stunning, fully interactive database built right into the ComfyUI canvas.
+**Compare two portraits side by side.** Connect one batch or up to 20 image inputs. Click a thumbnail to set **B**, Shift-click to set **A**, then choose **Side by side** to see both compositions in full.
 
-#### 🎥 Prompt Selector Demo
-https://github.com/user-attachments/assets/6082f4a2-eb26-4c3d-a688-73d135b33cdc
+<p align="center">
+  <img src="docs/screenshots/compare.png" width="720" alt="Two portraits side by side, one with a ginger tabby and one with a white cat, above a comparison histogram">
+</p>
 
-#### Features
-*   **Built-in Database Editor:** Create, rename, and delete Categories, Subcategories, and Prompt tags directly inside the node. No need to edit JSON files manually.
-*   **Cascading Color System:** Assign custom colors to your categories (e.g., Red for NSFW, Blue for Styles). The interface automatically inherits these colors using a beautiful "Glassmorphism" UI with neon accents.
-*   **Not just for Styles:** Perfect for storing complex prompt engineering tricks, or even **LoRA Trigger Words** so you never forget them!
-*   **Live Preview & Override:** See your final concatenated prompt in real-time in the bottom terminal window. Need a quick tweak? Click `✏️ Edit Live Prompt` to manually add custom text or adjust weights without changing your saved templates.
-*   **Indestructible Layout:** The node automatically resizes and distributes vertical space depending on how many tags you select.
+Use **Lock A** to keep a reference while you change a prompt. Switch to **Heatmap** to locate changes, draw a region with **R** and click **Measure** to inspect it. **Export PNG** saves a labeled side-by-side comparison.
 
-> [!WARNING]
-> **Data Security:** Your prompts are saved locally in the `prompts_db.json` file inside the node folder. **Please make regular backups of this file** before updating or reinstalling your ComfyUI to ensure you never lose your library!
+<details>
+<summary>Viewing modes, shortcuts and measurement limits</summary>
 
-> **Node Name:** `Prompt Selector`
-> **Menu:** `3R3BOS/Text`
+- Browse with **Slider** or **Grid**. Compare with **Split vertical**, **Split horizontal**, **Side by side**, **Overlay**, **Blink**, **Magnifier**, **Difference** or **Heatmap**. **Blind test** hides source names until you reveal them.
+- Scroll to zoom up to 32×. Shift-drag to pan in split mode. Press **0** to fit, **X** to swap or **F** for full screen.
+- **Difference** shows absolute RGB differences. **Heatmap** uses the largest channel difference. Gain changes the display only. The histogram shows A in cyan and B in amber.
+- **Measure** reports RGB MAE (0–255), PSNR (dB) and luma SSIM (8×8 blocks) from 8-bit PNG previews composited over black. B is resized to A for overlays and measurements. **Side by side** preserves each aspect ratio.
+- Locks and snapshots depend on temporary files. Export any comparisons you want to keep.
 
----
+</details>
 
-### 2. Batch Selector (Control)
-**"Filter your generations like a Pro."**
-The Batch Selector replaces the need for complex preview-and-cancel workflows. It pauses execution, allowing you to visually select the best candidates from a batch before passing them downstream.
+## Prompt Selector
 
-#### 🎥 Batch Selector Demo
-https://github.com/user-attachments/assets/a7475e56-9183-4be0-87c8-7816d6574f7c
+**Keep the subject and try different combinations.** Use **+ Prompt** to save reusable phrases in folders. Select a few cards, lock the ones you want to keep and click **Shuffle** to replace the rest from their respective subcategories.
 
-#### Features
-*   **Native Canvas UI:** A responsive, pixel-perfect interface drawn directly in the node graph. No floating HTML windows.
-*   **Intelligent Layout:** Automatically adjusts the grid to fit your image aspect ratios (Portrait/Landscape) without distortion.
-*   **Zero-Overhead:** Only passes the selected images to the next node (Upscaler, Saver, etc.), saving massive GPU time.
-*   **Workflow Control:** Includes a dedicated **CANCEL** button to instantly stop the workflow if the batch is unsatisfactory.
+<p align="center">
+  <img src="docs/screenshots/prompt.png" width="690" alt="Prompt Studio with Portrait locked, Ginger tabby and Golden hour selected, and the assembled text below">
+</p>
 
-> **Node Name:** `Batch Selector`
-> **Menu:** `3R3BOS/Image`
+Drag the selected phrases to change their order or adjust their weights. Connect `text` to the text input of **CLIP Text Encode**. **Save as** stores the composition for later use.
 
----
+<details>
+<summary>Seeds, LoRA triggers and library backups</summary>
 
-### 3. Image Comparer Slider (Visualization)
-**"The ultimate A/B testing tool."**
-A high-performance slider to compare Checkpoints, LoRAs, or "Before/After" Upscaling results with zero latency.
+- Search across folders or filter by favorites, recent selections and LoRAs. LoRA entries store filenames and trigger words. Load the weights separately.
+- A fixed seed repeats the shuffle for the same library and selection. **+1** advances the seed and shuffles again.
+- **Edit final** overrides the assembled text. **Use selection** restores it. Undo and redo apply to the composition. Library edits are saved separately.
+- The installation shares a library under the ComfyUI user directory at `__3R3BOS_Pack/prompts_db.json`. An existing pack-level database is copied on first access.
+- **Export** includes compositions and embedded thumbnails. **Import** replaces the library after confirmation. To recover an earlier save, import one of the three backups, from `prompts_db.bak1.json` through `prompts_db.bak3.json`.
 
-#### 🎥 Image Comparer Slider Demo
-https://github.com/user-attachments/assets/abe6becf-a282-4232-a537-d704b12ec7c0
+</details>
 
-#### Features
-*   **Slate-Cyan Premium Theme:** Sleek slate-steel body background (`#242730`) with dark title headers (`#1b1e24`) and soft cyan blue accents (`#00b4d8`) to match Aspect Ratio Master.
-*   **Texture Inspector (Synchronized Pan & Zoom):** Zoom in with the mouse wheel centered on your cursor and pan by dragging (left/middle click). The view remains perfectly synchronized across all compared images. Double-click to reset.
-*   **Auto-Loop Playback:** Dedicated Play/Pause button (`▶` / `⏸`) to automatically scroll through images in a smooth forward/reverse ping-pong loop at ~12 FPS. Perfect for video generations and batch testing.
-*   **Smart Source Tracker:** Automatically traces and displays the exact connected source node name (e.g. `KSampler Face`, `Upscale 4x`) under the slider.
-*   **Dynamic Inputs:** Automatically creates up to 20 input slots as you connect wires.
-*   **Zero-Lag:** Client-side caching ensures 60fps scrubbing.
-*   **Auto-Compaction & Memory Safe:** Smart inputs reorganize themselves upon wire disconnection. Includes full Pointer Capture events and automatic lifecycle garbage collection to prevent browser leaks.
+## Aspect Ratio Master
 
-> **Node Name:** `Image Comparer (3R3BOS)`
-> **Menu:** `3R3BOS/Image`
+**Preview dimensions before you queue.** Pick a family under **Find Model**, or connect a compatible checkpoint or diffusion model loader and select **Auto**. Click a ratio card to see the aligned dimensions and latent shape.
 
----
+<p align="center">
+  <img src="docs/screenshots/ratio.png" width="480" alt="Aspect Ratio Master showing the SDXL 1.0 middle-quality 16:9 preset at 1344 by 768 and the other ratio cards">
+</p>
 
-### 4. Aspect Ratio Master (Ultimate)
-**"The definitive resolution calculator."**
-Stop guessing resolutions. The Aspect Ratio Master provides a smart, visual interface to select the perfect resolution for any modern model, guaranteeing strict adherence to specific VAE compression requirements.
+With **SDXL 1.0** and **Middle Quality**, the **16:9** card gives **1344 × 768**. Use `empty_latent` for a compatible sampler or send `width` and `height` to your own latent node. Save up to five setups per workflow.
 
-#### 🎥 Aspect Ratio Master Demo
-https://github.com/user-attachments/assets/5df2d21f-075e-4837-a77c-06d6c206c6cc
+<details>
+<summary>Auto detection, sizing modes and compatibility</summary>
 
-#### Features
-*   **Aero Sky Blue Theme:** High-contrast professional design with matte obsidian base (`#111216`), frosted grid cards, and sky-blue accents (`#00a2ff`).
-*   **Next-Gen Support (2026):** Full native configuration for **NVIDIA Cosmos (Gen/Predict)**, **SANA-1.5 / SANA-Video**, **Wan Video (V2.x/V2.5)**, **Hunyuan Video**, **CogVideoX**, **Mochi 1**, **HiDream**, **LTX Video / LTX-2**, **Z-Image Family**, **Flux.1/2**, **Krea 2**, **AuraFlow**, **Lumina**, **OmniGen / OmniGen2**, **SD 3.x**, **Hunyuan Image 1.0 / 2.1**, **SDXL**, **Pony**, **Illustrious / NoobAI**, **SD 1.5** — each with its correct latent channel count and VAE compression factor.
-*   **Correct Latent Channels per Architecture:** Each model outputs the exact right latent shape — `4ch` for SDXL/SD1.5, `12ch` for Mochi, `16ch` for Flux/Wan/SD3/CogVideoX/etc., `32ch` for SANA, `128ch` for LTX Video — preventing channel mismatch crashes with the VAE decoder.
-*   **Direct Pixel Inputs & Custom Toggle:** Toggle switch (`CUSTOM ON / OFF`) placed at the top of the node, with integer fields (`custom_width` & `custom_height`) that auto-scale and round safely to prevent PyTorch tensor mismatch crashes.
-*   **VAE Latent Shape Ticker:** Real-time bottom status bar showing final output dimensions, megapixels count, and exact VAE latent shapes (e.g. `128x64` latents) before queueing.
-*   **Interactive 🔄 Swap:** Swap preset ratios symmetrically (including `2:1 (Univisium)` and `1:2 (Portrait Extra)`), or swap custom width and height values directly when custom mode is enabled.
-*   **Size Lock Protection:** Restricts minimum dimensions to `380x680` to prevent resizing overlaps.
+- **Auto** reads local safetensors headers without loading weights. It can follow a single MODEL chain. Ambiguous switches and unsupported files wait until execution, when the loaded model determines the profile.
+- **Preset** uses a family pixel budget. **Megapixels** sets a decimal MP target. **Long side** and **Short side** fix one edge before alignment. **Custom** overrides the size mode. A multiple of 0 uses the model alignment.
+- Connect an image for **Image ratio**, **Match image** or **Closest preset**. These calculate dimensions without resizing the source. Connected image values update on execution.
+- **Size only** profiles provide planning dimensions. Create the latent in the target pipeline. The family catalogue is local and does not query Civitai.
+- For video profiles, use frames or seconds. Length rounds up to a supported frame count. Turn off `make_latent` when planning long clips. Segment estimates assume no overlap.
+- Older combined Flux profiles open as Flux.1. Choose Flux.2 for Klein. Older Wan profiles default to 16 channels. Select TI2V-5B when you need the 48-channel format.
 
-> **Node Name:** `Aspect Ratio Master`
-> **Menu:** `3R3BOS/Utils`
+</details>
 
----
+## Installation
 
-<br>
+[Download the ZIP](https://github.com/3R3BOS/ComfyUI-3R3BOS-Pack/archive/refs/heads/main.zip) and extract it into `ComfyUI/custom_nodes`. Rename the extracted folder to `ComfyUI-3R3BOS-Pack`. Check that `__init__.py` sits directly inside it.
 
-##  Installation
+Already using the pack? Export your prompt library first and keep only one installation. For a Git checkout, run `git pull --ff-only` inside the pack folder. ComfyUI Manager may offer an earlier version until the registry is updated.
 
-### Option A: ComfyUI Manager (Recommended)
-1. Open **ComfyUI Manager** in your browser.
-2. Search for: `3R3BOS Pack`.
-3. Click **Install** and Restart ComfyUI.
+For a fresh Git installation, run these commands from the directory containing ComfyUI.
 
-### Option B: Comfy Registry (CLI)
-If you are using the official `comfy-cli`, you can install the pack directly with:
-```bash
-comfy node install 3r3bos-pack
-```
-
-### Option C: Manual
-Clone this repository into your `custom_nodes` folder:
 ```bash
 cd ComfyUI/custom_nodes
 git clone https://github.com/3R3BOS/ComfyUI-3R3BOS-Pack.git
 ```
 
-<br>
+Restart ComfyUI and refresh the browser. Open the **3R3BOS** menu to find the nodes under **Image**, **Text** and **Utils**.
 
-## 📜 Update Log
+## Try it with SDXL
 
-### v1.0.8
-*   **CRITICAL FIX — Aspect Ratio Master:** Latent channel count was hardcoded to `4` for every architecture. All modern models (Flux, Wan, SD3, CogVideoX, Hunyuan Video, Cosmos, etc.) were generating an incorrect latent shape, causing VAE decode crashes or silent grey outputs. Each architecture now outputs the exact correct channel count: `4ch` (SDXL/SD1.5), `12ch` (Mochi 1), `16ch` (Flux/Wan/SD3/CogVideoX/HiDream/Krea2/AuraFlow/Lumina/Z-Image/OmniGen/Hunyuan Image/Cosmos), `32ch` (SANA-1.5), `128ch` (LTX Video).
-*   **FIX — VAE Compression Factor:** `LTX Video` corrected from `vae_factor=8` to `vae_factor=32` (DC-VAE). `Hunyuan Image 2.1` corrected from `vae_factor=8` to `vae_factor=32` (32× spatial compression). `PixArt Alpha/Sigma` corrected to `4ch` (uses SDXL-compatible VAE, not a 16ch architecture).
+Start with a working SDXL text-to-image workflow.
 
-### v1.0.7
-*   **PREMIUM SLATE-CYAN THEME:** Complete visual redesign of both **Aspect Ratio Master** and **Image Comparer Slider** with a unified premium Slate-Steel grey theme (`#242730`) and soft cyan blue accents (`#00b4d8`).
-*   **ASPECT RATIO MASTER REFACTOR:** Integrated support for modern 2026 architectures (NVIDIA Cosmos, SANA-1.5, Wan Video, Z-Image, OmniGen), direct custom pixel inputs, real-time VAE latent shape tracking, canvas shadow bleed isolation, and layout dimension locks.
-*   **IMAGE COMPARER SLIDER OVERHAUL:** Added a Synchronized Texture Inspector (Pointer Pan & Zoom), Auto-Play Ping-Pong loop functionality, dynamic source node name tracking, memory-safe pointer capture handlers, and automated cache cleanup routines.
+1. Connect the checkpoint's `MODEL` to **Aspect Ratio Master** and the sampler. Select **Auto** or **SDXL 1.0**, choose **16:9** and enable a batch of four. Connect `empty_latent` to the sampler's `latent_image`.
+2. Connect **Prompt Selector** to the positive **CLIP Text Encode** node. Try `a Japanese woman, holding a ginger tabby, golden hour`.
+3. Connect **VAE Decode** to **Batch Selector**. Run the workflow, select two images and click **Confirm**.
+4. Send `selected_images` to **Image Comparer Slider**. Use **Side by side** to compare the pair or **Blind test** to hide the labels.
 
-### v1.0.6
-*   **NEW NODE:** Introduced **Prompt Selector**. A massive interactive database to store and organize your prompts, styles, and LoRA trigger words.
-*   **PREMIUM UI:** Built completely in native Canvas with dark mode, linear gradients, and a cascading color customization system.
-*   **WORKFLOW:** Added a built-in UI editor to Create, Rename, and Delete categories and prompts without ever leaving ComfyUI.
-*   **FLEXIBILITY:** Features a Live Preview terminal with manual text override capabilities.
+<details>
+<summary>Release history</summary>
 
-### v1.0.5
-*   **CRITICAL FIX:** Solved `Batch Selector` freezing issue when switching browser tabs during generation.
-*   **ROBUSTNESS:** Implemented "Heartbeat" mechanism to ensure the UI never loses connection with the backend.
-*   **STABILITY:** Added crash protection for corrupt or incomplete images in the preview grid.
+- **2.0.0** — Added model-aware resolution previews, reusable prompt compositions, interactive batch selection with separate outputs and image comparison with regional measurements.
+- **1.0.8** — Corrected latent channel counts in Aspect Ratio Master.
+- **1.0.7** — Added zoom, pan and source labels to Image Comparer Slider.
+- **1.0.6** — Introduced Prompt Selector and its library editor.
+- **1.0.5** — Improved Batch Selector stability when switching tabs.
+- **1.0.4** — Introduced Aspect Ratio Master.
+- **1.0.3** — Fixed cropping in Batch Selector previews.
+- **1.0.2** — Replaced Visual Gatekeeper with Batch Selector.
 
-### v1.0.4
-*   **NEW NODE:** Introduced **Aspect Ratio Master**. The ultimate tool for calculating optimal resolutions for SDXL, Flux, Wan, LTX, Etc.
-*   **FULL SYNC:** Includes "Magic Numbers" for 2026 models (Hunyuan 2.1, Wan 2.2).
-*   **STABILITY:** Enforced strict Mod64/Mod32 constraints to prevent VAE artifacts.
-*   **BUGFIX:** Moved `Batch Selector` to the `3R3BOS/Image` menu category for better organization.
+</details>
 
-### v1.0.3
-*   **BUGFIX:** Batch Selector now correctly scales images using 'contain' mode, preventing edge cropping on non-square images (Fixes Issue #3).
+---
 
-### v1.0.2
-*   **NEW NODE:** Introduced `Batch Selector`. A powerful replacement for the deprecated Visual Gatekeeper.
-*   **REMOVED:** `Visual Gatekeeper` (replaced by Batch Selector).
-*   **UI OVERHAUL:** Unified design language across all nodes (Sober/Monochrome aesthetic).
-*   **PERFORMANCE:** Native canvas rendering for Batch Selector eliminates HTML overlay issues.
+Developed by **[3R3BOS](https://github.com/3R3BOS)** · [MIT License](LICENSE)

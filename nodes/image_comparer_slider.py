@@ -1,86 +1,57 @@
 # Developed by 3R3BOS
-import torch
+import tempfile
+from pathlib import Path
+
 import numpy as np
 from PIL import Image
+
+import comfy.model_management as mm
 import folder_paths
-import os
+
 
 class ImageComparerSlider:
-    def __init__(self):
-        self.output_dir = folder_paths.get_temp_directory()
-        self.type = "temp"
-
     @classmethod
-    def INPUT_TYPES(s):
-        input_dict = {
-            "required": {
-                "image_1": ("IMAGE",),
-            },
-            "optional": {}
+    def INPUT_TYPES(cls):
+        return {
+            "required": {"image_1": ("IMAGE",)},
+            "optional": {f"image_{i}": ("IMAGE",) for i in range(2, 21)},
         }
-        for i in range(2, 21):
-            input_dict["optional"][f"image_{i}"] = ("IMAGE",)
-            
-        return input_dict
 
     RETURN_TYPES = ()
     OUTPUT_NODE = True
     FUNCTION = "compare_images"
     CATEGORY = "3R3BOS/Image"
+    DESCRIPTION = ("Inspect still images. Click a thumbnail for B, Shift-click for A. "
+                   "Wheel to zoom, drag to pan and double-click to fit. Metrics use the 8-bit previews.")
 
     def compare_images(self, image_1, **kwargs):
+        # Locked references and other inspectors may still use earlier previews.
+        root = Path(folder_paths.get_temp_directory())
+        root.mkdir(parents=True, exist_ok=True)
+        folder = Path(tempfile.mkdtemp(prefix="3r3bos_compare_", dir=root))
         results = []
-        subfolder = "3r3bos_slider_cache"
-        full_output_dir = os.path.join(self.output_dir, subfolder)
-        
-        if not os.path.exists(full_output_dir):
-            os.makedirs(full_output_dir)
-        else:
-            # OPTIMISATION C : Nettoyage automatique du cache précédent
-            for f in os.listdir(full_output_dir):
-                if f.startswith("comp_") and f.endswith(".png"):
-                    try:
-                        os.remove(os.path.join(full_output_dir, f))
-                    except:
-                        pass
-
-        images_map = {1: image_1}
-        for key, value in kwargs.items():
-            if key.startswith("image_") and value is not None:
-                try:
-                    idx = int(key.split("_")[1])
-                    images_map[idx] = value
-                except ValueError:
-                    continue
-
-        sorted_indices = sorted(images_map.keys())
-        global_index = 0
-
-        for idx in sorted_indices:
-            tensor_batch = images_map[idx]
-            
-            for i in range(tensor_batch.shape[0]):
-                tensor = tensor_batch[i]
-                
-                array = 255. * tensor.cpu().numpy()
-                array = np.clip(array, 0, 255).astype(np.uint8)
-                
-                # Sécurité pour les images monochromes/grayscale [H, W, 1]
-                if array.shape[-1] == 1:
-                    array = array.squeeze(-1)
-
-                image = Image.fromarray(array)
-
-                filename = f"comp_{global_index}_{os.urandom(4).hex()}.png"
-                image.save(os.path.join(full_output_dir, filename))
-
-                # BUG A FIX : On passe le slot_index d'origine (0-based) au frontend
+        for slot in range(20):
+            batch = image_1 if slot == 0 else kwargs.get(f"image_{slot + 1}")
+            if batch is None:
+                continue
+            for index, frame in enumerate(batch):
+                mm.throw_exception_if_processing_interrupted()
+                pixels = frame.detach().cpu().float().numpy() * 255
+                array = np.clip(pixels, 0, 255, out=pixels).astype(np.uint8)
+                del pixels
+                image = Image.fromarray(array[..., 0] if array.shape[-1] == 1 else array)
+                filename = f"{slot}_{index}.png"
+                image.save(folder / filename, compress_level=1)
+                width, height = image.size
+                thumb = filename
+                if max(width, height) > 256:
+                    thumb = f"thumb_{filename}"
+                    image.thumbnail((256, 256), Image.Resampling.BILINEAR)
+                    image.save(folder / thumb, compress_level=1)
                 results.append({
-                    "filename": filename,
-                    "subfolder": subfolder,
-                    "type": self.type,
-                    "slot_index": idx - 1
+                    "filename": filename, "thumbnail": thumb, "subfolder": folder.name,
+                    "type": "temp", "slot_index": slot, "batch_index": index, "batch_size": len(batch),
+                    "width": width, "height": height,
                 })
-                global_index += 1
-
         return {"ui": {"slider_images": results}}
+
