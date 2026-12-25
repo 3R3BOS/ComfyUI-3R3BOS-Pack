@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/3R3BOS/ComfyUI-3R3BOS-Pack/archive/refs/heads/main.zip"><strong>&#8595; Download ZIP</strong></a> &nbsp; &middot; &nbsp;
   <a href="#installation">Install</a> &nbsp; &middot; &nbsp;
-  <a href="#try-it-with-sdxl">SDXL walkthrough</a> &nbsp; &middot; &nbsp;
+  <a href="#quick-start-guide">Quick Start Guide</a> &nbsp; &middot; &nbsp;
   <a href="https://github.com/3R3BOS/ComfyUI-3R3BOS-Pack/issues">Report an issue</a>
 </p>
 
@@ -133,14 +133,30 @@ git clone https://github.com/3R3BOS/ComfyUI-3R3BOS-Pack.git
 
 Restart ComfyUI and refresh the browser. Open the **3R3BOS** menu to find the nodes under **Image**, **Text** and **Utils**.
 
-## Try it with SDXL
+## Quick Start Guide
 
-Start with a working SDXL text-to-image workflow.
+Start with a working text-to-image workflow. Keep the model loader, text encoder, sampler and VAE you already use.
 
-1. Connect the checkpoint's `MODEL` to **Aspect Ratio Master** and the sampler. Select **Auto** or **SDXL 1.0**, choose **16:9** and enable a batch of four. Connect `empty_latent` to the sampler's `latent_image`.
-2. Connect **Prompt Selector** to the positive **CLIP Text Encode** node. Try `a Japanese woman, holding a ginger tabby, golden hour`.
-3. Connect **VAE Decode** to **Batch Selector**. Run the workflow, select two images and click **Confirm**.
-4. Send `selected_images` to **Image Comparer Slider**. Use **Side by side** to compare the pair or **Blind test** to hide the labels.
+### 1. Choose a size
+
+Connect the loader's `MODEL` output to **Aspect Ratio Master** and select **Auto**. To pick a profile manually, open **Find Model**. Here are four starting points with **Preset** and **Middle Quality**.
+
+| Model | Profile | Ratio | Example |
+| :--- | :--- | :--- | :--- |
+| SDXL | `SDXL 1.0` | 16:9 | A wide street scene in Tokyo |
+| FLUX.1 Dev | `Flux.1 D` | 3:4 | A portrait by a window |
+| Z-Image Turbo | `ZImageTurbo` | 1:1 | A close-up of a ginger tabby |
+| Qwen Image | `Qwen` | 3:2 | A woman and her cat in a garden |
+
+Connect `width` and `height` to your existing latent node. If your sampler accepts the profile's `empty_latent`, you can connect it directly to `latent_image` instead. Set the batch size to two on the node that creates the latent.
+
+### 2. Compose a prompt
+
+Connect **Prompt Selector** to your positive text encoder's prompt input. Try `a Japanese woman holding a ginger tabby, golden hour`. Save the composition to reuse it with another model.
+
+### 3. Pick and compare
+
+Connect the decoded images to **Batch Selector** and route `selected_images` to **Image Comparer Slider**. Run the workflow in **Manual** mode, select both images and click **Confirm**. Choose **Side by side** to see both compositions or **Blind test** to hide the labels.
 
 <details>
 <summary><strong>Release history</strong></summary>
