@@ -1,31 +1,39 @@
 <p align="center">
-  <img src="icon.png" width="132" alt="3R3BOS Pack">
-</p>
-
-<h1 align="center">ComfyUI 3R3BOS Pack</h1>
-
-<p align="center">
-  Choose a resolution, reuse your prompts, pick the keepers and compare the results.
-  <br>
-  <strong>v2.0.0</strong> &middot; <a href="#installation">Install</a> · <a href="#try-it-with-sdxl">Example workflow</a> · <a href="https://github.com/3R3BOS/ComfyUI-3R3BOS-Pack/issues">Report an issue</a> · <a href="LICENSE">MIT license</a>
+  <img src="docs/banner.jpg" width="100%" alt="ComfyUI 3R3BOS Pack v2 with portraits of two Japanese women and their cats">
 </p>
 
 <p align="center">
-  <a href="#batch-selector">Batch Selector</a> · <a href="#image-comparer-slider">Image Comparer Slider</a> · <a href="#prompt-selector">Prompt Selector</a> · <a href="#aspect-ratio-master">Aspect Ratio Master</a>
+  <strong>Four ComfyUI nodes for sizing, prompting, selecting and comparing images.</strong>
 </p>
+
+<p align="center">
+  <a href="https://github.com/3R3BOS/ComfyUI-3R3BOS-Pack/archive/refs/heads/main.zip"><strong>&#8595; Download ZIP</strong></a> &nbsp; &middot; &nbsp;
+  <a href="#installation">Install</a> &nbsp; &middot; &nbsp;
+  <a href="#try-it-with-sdxl">SDXL walkthrough</a> &nbsp; &middot; &nbsp;
+  <a href="https://github.com/3R3BOS/ComfyUI-3R3BOS-Pack/issues">Report an issue</a>
+</p>
+
+| Node | What you can do | Menu |
+| :--- | :--- | :--- |
+| **[Batch Selector](#batch-selector)** | Pick the images worth upscaling before the workflow continues. | `Image` |
+| **[Image Comparer Slider](#image-comparer-slider)** | Compare two renders, inspect a region and export the pair. | `Image` |
+| **[Prompt Selector](#prompt-selector)** | Lock your subject and shuffle the lighting or style. | `Text` |
+| **[Aspect Ratio Master](#aspect-ratio-master)** | Preview model-specific dimensions before you queue. | `Utils` |
 
 ## Batch Selector
 
-**Choose which images get upscaled.** Connect the `IMAGE` batch from VAE Decode, set the mode to **Manual** and run the workflow. Pick your favorites in the gallery and click **Confirm** to send the original images downstream.
+Connect the `IMAGE` batch from VAE Decode, set the mode to **Manual** and run the workflow. Pick your favorites in the gallery and click **Confirm** to send the original images downstream.
 
 <p align="center">
   <img src="docs/screenshots/batch.png" width="680" alt="Batch Selector with images 2, 6 and 9 selected from twelve portraits of Japanese women and cats">
 </p>
 
-In this example, only images **2, 6 and 9** reach the upscaler. The other nine are available on `rejected_images`. For a queue that runs unattended, choose **First**, **Last**, **Pass Through**, **Range**, **Every N** or **Random N**.
+> **12 images in, 3 selected.** Send `selected_images` to the upscaler to process only **2, 6 and 9**. The other nine remain available on `rejected_images`.
+
+For an unattended queue, choose **First**, **Last**, **Pass Through**, **Range**, **Every N** or **Random N**.
 
 <details>
-<summary>Selection order, keyboard controls and outputs</summary>
+<summary><strong>Selection order, keyboard controls and outputs</strong></summary>
 
 - **Manual** keeps source order. **Multiple** follows click order. **Single** keeps one image. Drag the numbered chips to reorder a selection.
 - Shift-click to select a range. Ctrl/Cmd + Shift-click extends it. **In** and **Out** mark an inclusive range in either direction.
@@ -38,16 +46,18 @@ In this example, only images **2, 6 and 9** reach the upscaler. The other nine a
 
 ## Image Comparer Slider
 
-**Compare two portraits side by side.** Connect one batch or up to 20 image inputs. Click a thumbnail to set **B**, Shift-click to set **A**, then choose **Side by side** to see both compositions in full.
+Connect one batch or up to 20 image inputs. Click a thumbnail to set **B**, Shift-click to set **A**, then choose **Side by side** to see both compositions in full.
 
 <p align="center">
   <img src="docs/screenshots/compare.png" width="720" alt="Two portraits side by side, one with a ginger tabby and one with a white cat, above a comparison histogram">
 </p>
 
-Use **Lock A** to keep a reference while you change a prompt. Switch to **Heatmap** to locate changes, draw a region with **R** and click **Measure** to inspect it. **Export PNG** saves a labeled side-by-side comparison.
+**Lock A** keeps a reference while you change a prompt. **Export PNG** saves a labeled comparison.
+
+> **Inspect a detail.** Switch to **Heatmap**, press <kbd>R</kbd> and drag over a region. Choose **Measure** to see how much the two images differ there.
 
 <details>
-<summary>Viewing modes, shortcuts and measurement limits</summary>
+<summary><strong>Viewing modes, shortcuts and measurement limits</strong></summary>
 
 - Browse with **Slider** or **Grid**. Compare with **Split vertical**, **Split horizontal**, **Side by side**, **Overlay**, **Blink**, **Magnifier**, **Difference** or **Heatmap**. **Blind test** hides source names until you reveal them.
 - Scroll to zoom up to 32×. Shift-drag to pan in split mode. Press **0** to fit, **X** to swap or **F** for full screen.
@@ -59,16 +69,18 @@ Use **Lock A** to keep a reference while you change a prompt. Switch to **Heatma
 
 ## Prompt Selector
 
-**Keep the subject and try different combinations.** Use **+ Prompt** to save reusable phrases in folders. Select a few cards, lock the ones you want to keep and click **Shuffle** to replace the rest from their respective subcategories.
+Use **+ Prompt** to save reusable phrases in folders. Select a few cards, lock the ones you want to keep and click **Shuffle** to replace the rest from their respective subcategories.
 
 <p align="center">
   <img src="docs/screenshots/prompt.png" width="690" alt="Prompt Studio with Portrait locked, Ginger tabby and Golden hour selected, and the assembled text below">
 </p>
 
+> **Example output** &nbsp; `a Japanese woman, holding a ginger tabby, golden hour`
+
 Drag the selected phrases to change their order or adjust their weights. Connect `text` to the text input of **CLIP Text Encode**. **Save as** stores the composition for later use.
 
 <details>
-<summary>Seeds, LoRA triggers and library backups</summary>
+<summary><strong>Seeds, LoRA triggers and library backups</strong></summary>
 
 - Search across folders or filter by favorites, recent selections and LoRAs. LoRA entries store filenames and trigger words. Load the weights separately.
 - A fixed seed repeats the shuffle for the same library and selection. **+1** advances the seed and shuffles again.
@@ -80,16 +92,18 @@ Drag the selected phrases to change their order or adjust their weights. Connect
 
 ## Aspect Ratio Master
 
-**Preview dimensions before you queue.** Pick a family under **Find Model**, or connect a compatible checkpoint or diffusion model loader and select **Auto**. Click a ratio card to see the aligned dimensions and latent shape.
+Pick a family under **Find Model**, or connect a compatible checkpoint or diffusion model loader and select **Auto**. Click a ratio card to see the aligned dimensions and latent shape.
 
 <p align="center">
   <img src="docs/screenshots/ratio.png" width="480" alt="Aspect Ratio Master showing the SDXL 1.0 middle-quality 16:9 preset at 1344 by 768 and the other ratio cards">
 </p>
 
-With **SDXL 1.0** and **Middle Quality**, the **16:9** card gives **1344 × 768**. Use `empty_latent` for a compatible sampler or send `width` and `height` to your own latent node. Save up to five setups per workflow.
+> **SDXL 1.0** &nbsp; &middot; &nbsp; Middle Quality &nbsp; &middot; &nbsp; 16:9 &nbsp; &rarr; &nbsp; **1344 × 768**
+
+Use `empty_latent` for a compatible sampler or send `width` and `height` to your own latent node. Save up to five setups per workflow.
 
 <details>
-<summary>Auto detection, sizing modes and compatibility</summary>
+<summary><strong>Auto detection, sizing modes and compatibility</strong></summary>
 
 - **Auto** reads local safetensors headers without loading weights. It can follow a single MODEL chain. Ambiguous switches and unsupported files wait until execution, when the loaded model determines the profile.
 - **Preset** uses a family pixel budget. **Megapixels** sets a decimal MP target. **Long side** and **Short side** fix one edge before alignment. **Custom** overrides the size mode. A multiple of 0 uses the model alignment.
@@ -102,9 +116,13 @@ With **SDXL 1.0** and **Middle Quality**, the **16:9** card gives **1344 × 768*
 
 ## Installation
 
+### ZIP download
+
 [Download the ZIP](https://github.com/3R3BOS/ComfyUI-3R3BOS-Pack/archive/refs/heads/main.zip) and extract it into `ComfyUI/custom_nodes`. Rename the extracted folder to `ComfyUI-3R3BOS-Pack`. Check that `__init__.py` sits directly inside it.
 
-Already using the pack? Export your prompt library first and keep only one installation. For a Git checkout, run `git pull --ff-only` inside the pack folder. ComfyUI Manager may offer an earlier version until the registry is updated.
+> **Updating an existing installation?** Export your prompt library first and keep only one installation. For a Git checkout, run `git pull --ff-only` inside the pack folder. ComfyUI Manager may offer an earlier version until the registry is updated.
+
+### Git
 
 For a fresh Git installation, run these commands from the directory containing ComfyUI.
 
@@ -125,7 +143,7 @@ Start with a working SDXL text-to-image workflow.
 4. Send `selected_images` to **Image Comparer Slider**. Use **Side by side** to compare the pair or **Blind test** to hide the labels.
 
 <details>
-<summary>Release history</summary>
+<summary><strong>Release history</strong></summary>
 
 - **2.0.0** — Added model-aware resolution previews, reusable prompt compositions, interactive batch selection with separate outputs and image comparison with regional measurements.
 - **1.0.8** — Corrected latent channel counts in Aspect Ratio Master.
@@ -140,4 +158,6 @@ Start with a working SDXL text-to-image workflow.
 
 ---
 
-Developed by **[3R3BOS](https://github.com/3R3BOS)** · [MIT License](LICENSE)
+<p align="center">
+  Developed by <a href="https://github.com/3R3BOS"><strong>3R3BOS</strong></a> &nbsp; &middot; &nbsp; v2.0.0 &nbsp; &middot; &nbsp; <a href="LICENSE">MIT license</a> &nbsp; &middot; &nbsp; <a href="#batch-selector">Back to nodes &uarr;</a>
+</p>
